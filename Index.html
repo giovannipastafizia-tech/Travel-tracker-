@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Travel Budget Tracker</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background:#f4f4f4;
+    padding:20px;
+    max-width:900px;
+    margin:auto;
+}
+
+.card {
+    background:white;
+    padding:20px;
+    margin-bottom:20px;
+    border-radius:15px;
+    box-shadow:0 2px 8px #ddd;
+}
+
+input, select, button {
+    padding:10px;
+    margin:5px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+button {
+    background:#222;
+    color:white;
+    cursor:pointer;
+}
+
+table {
+    width:100%;
+    border-collapse:collapse;
+}
+
+th, td {
+    border:1px solid #ddd;
+    padding:8px;
+}
+
+.big {
+    font-size:22px;
+    font-weight:bold;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>🌏 Travel Budget Tracker</h1>
+
+<div class="card">
+
+<h2>Trip Budget (AUD)</h2>
+
+<label>
+Total budget:
+<input id="budget" type="number" value="5000">
+</label>
+
+<br>
+
+<label>
+Trip length:
+<input id="days" type="number" value="90">
+days
+</label>
+
+<p class="big">
+Daily allowance:
+$<span id="daily">0</span> AUD
+</p>
+
+</div>
+
+
+<div class="card">
+
+<h2>➕ Add Expense</h2>
+
+
+<input id="date" type="date">
+
+
+<br>
+
+
+<input id="amount" type="number" placeholder="Amount paid">
+
+
+<select id="currency">
+
+<option value="1">AUD 🇦🇺</option>
+
+<option value="0.043">
+THB 🇹🇭
+</option>
+
+<option value="0.000038">
+VND 🇻🇳
+</option>
+
+<option value="0.0095">
+JPY 🇯🇵
+</option>
+
+<option value="1.65">
+EUR 🇪🇺
+</option>
+
+<option value="1.53">
+USD 🇺🇸
+</option>
+
+</select>
+
+
+<br>
+
+
+<select id="category">
+
+<option>🍜 Food</option>
+
+<option>🚕 Transport</option>
+
+<option>🛏 Accommodation</option>
+
+<option>🎟 Activities</option>
+
+<option>🛂 Visa/Insurance</option>
+
+<option>📱 SIM/Data</option>
+
+<option>🛍 Shopping</option>
+
+<option>📦 Other</option>
+
+</select>
+
+
+<br>
+
+
+<input id="note" placeholder="Description">
+
+
+<button onclick="addExpense()">
+Add Expense
+</button>
+
+
+</div>
+
+
+<div class="card">
+
+<h2>📊 Summary</h2>
+
+<p>
+Total spent:
+<strong>$<span id="total">0</span> AUD</strong>
+</p>
+
+
+<p>
+Remaining:
+<strong>$<span id="remaining">0</span> AUD</strong>
+</p>
+
+
+<p>
+Average spent/day:
+<strong>$<span id="average">0</span> AUD</strong>
+</p>
+
+
+</div>
+
+
+<div class="card">
+
+<h2>Expenses</h2>
+
+<table>
+
+<thead>
+
+<tr>
+<th>Date</th>
+<th>Paid</th>
+<th>AUD</th>
+<th>Category</th>
+<th>Note</th>
+</tr>
+
+</thead>
+
+
+<tbody id="rows">
+
+</tbody>
+
+</table>
+
+</div>
+
+
+<script>
+
+let expenses = JSON.parse(
+localStorage.getItem("travelExpenses") || "[]"
+);
+
+
+function addExpense(){
+
+let amountValue =
+Number(document.getElementById("amount").value);
+
+
+let rate =
+Number(document.getElementById("currency").value);
+
+
+let currencyText =
+document.getElementById("currency")
+.options[
+document.getElementById("currency").selectedIndex
+].text;
+
+
+let expense = {
+
+date:
+document.getElementById("date").value,
+
+amount:
+amountValue,
+
+currency:
+currencyText,
+
+aud:
+amountValue * rate,
+
+category:
+document.getElementById("category").value,
+
+note:
+document.getElementById("note").value
+
+};
+
+
+expenses.push(expense);
+
+
+localStorage.setItem(
+"travelExpenses",
+JSON.stringify(expenses)
+);
+
+
+render();
+
+}
+
+
+function render(){
+
+let total=0;
+
+let rows="";
+
+
+expenses.forEach(e=>{
+
+total += e.aud;
+
+
+rows += `
+
+<tr>
+
+<td>${e.date}</td>
+
+<td>${e.amount} ${e.currency}</td>
+
+<td>$${e.aud.toFixed(2)}</td>
+
+<td>${e.category}</td>
+
+<td>${e.note}</td>
+
+</tr>
+
+`;
+
+});
+
+
+document.getElementById("rows").innerHTML=rows;
+
+
+document.getElementById("total").innerText=
+total.toFixed(2);
+
+
+document.getElementById("remaining").innerText=
+(
+Number(document.getElementById("budget").value)
+-total
+).toFixed(2);
+
+
+document.getElementById("daily").innerText=
+(
+Number(document.getElementById("budget").value) /
+Number(document.getElementById("days").value)
+).toFixed(2);
+
+
+document.getElementById("average").innerText=
+(
+total /
+Number(document.getElementById("days").value)
+).toFixed(2);
+
+
+}
+
+
+document.getElementById("budget")
+.oninput=render;
+
+
+document.getElementById("days")
+.oninput=render;
+
+
+render();
+
+
+</script>
+  <!-- PART 2 -->
+
+<div class="card">
+
+<h2>💾 Backup</h2>
+
+<button onclick="exportData()">
+Export Expenses
+</button>
+
+<button onclick="clearData()">
+Delete All Data
+</button>
+
+</div>
+
+
+<div class="card">
+
+<h2>📂 Category Summary</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>Category</th>
+<th>Total AUD</th>
+</tr>
+</thead>
+
+<tbody id="categories">
+
+</tbody>
+
+</table>
+
+</div>
+
+
+<script>
+
+
+function updateCategories(){
+
+let totals={};
+
+
+expenses.forEach(e=>{
+
+if(!totals[e.category]){
+totals[e.category]=0;
+}
+
+totals[e.category]+=e.aud;
+
+});
+
+
+let html="";
+
+
+Object.keys(totals).forEach(category=>{
+
+html += `
+
+<tr>
+
+<td>${category}</td>
+
+<td>$${totals[category].toFixed(2)}</td>
+
+</tr>
+
+`;
+
+});
+
+
+document.getElementById("categories").innerHTML=html;
+
+
+}
+
+
+
+function exportData(){
+
+let data =
+JSON.stringify(expenses,null,2);
+
+
+let blob =
+new Blob(
+[data],
+{
+type:"application/json"
+}
+);
+
+
+let url =
+URL.createObjectURL(blob);
+
+
+let a =
+document.createElement("a");
+
+
+a.href=url;
+
+a.download="travel_expenses_backup.json";
+
+
+a.click();
+
+
+URL.revokeObjectURL(url);
+
+}
+
+
+
+function clearData(){
+
+if(confirm("Delete all expenses?")){
+
+expenses=[];
+
+localStorage.removeItem(
+"travelExpenses"
+);
+
+render();
+
+updateCategories();
+
+}
+
+}
+
+
+
+let oldRender = render;
+
+
+render=function(){
+
+oldRender();
+
+updateCategories();
+
+};
+
+
+render();
+
+
+</script>
+
+
+</body>
+</html>
